@@ -1,0 +1,61 @@
+---
+- name: Automatic security updates hardening
+  hosts: hardening
+  become: true
+
+  handlers:
+    - name: restart dnf-automatic timer
+      ansible.builtin.systemd:
+        name: dnf-automatic.timer
+        state: restarted
+        daemon_reload: true
+
+  tasks:
+    - name: Ensure dnf-automatic is installed
+      ansible.builtin.dnf:
+        name: dnf-automatic
+        state: present
+
+    - name: Enable automatic download of updates
+      ansible.builtin.lineinfile:
+        path: /etc/dnf/automatic.conf
+        regexp: '^\s*download_updates\s*='
+        line: 'download_updates = yes'
+        state: present
+      notify: restart dnf-automatic timer
+
+    - name: Enable automatic application of updates
+      ansible.builtin.lineinfile:
+        path: /etc/dnf/automatic.conf
+        regexp: '^\s*apply_updates\s*='
+        line: 'apply_updates = yes'
+        state: present
+      notify: restart dnf-automatic timer
+
+    - name: Ensure dnf-automatic timer is enabled and started
+      ansible.builtin.systemd:
+        name: dnf-automatic.timer
+        enabled: true
+        state: started
+        daemon_reload: true
+
+    - name: Flush handlers to apply dnf-automatic changes immediately
+      ansible.builtin.meta: flush_handlers
+
+    - name: Check dnf-automatic timer status
+      ansible.builtin.command: systemctl is-active dnf-automatic.timer
+      register: dnf_automatic_timer_status
+      changed_when: false
+
+    - name: Show dnf-automatic timer status
+      ansible.builtin.debug:
+        var: dnf_automatic_timer_status.stdout
+
+    - name: Show detailed dnf-automatic timer information
+      ansible.builtin.command: systemctl status dnf-automatic.timer --no-pager
+      register: dnf_automatic_timer_details
+      changed_when: false
+
+    - name: Display detailed dnf-automatic timer information
+      ansible.builtin.debug:
+        var: dnf_automatic_timer_details.stdout_lines

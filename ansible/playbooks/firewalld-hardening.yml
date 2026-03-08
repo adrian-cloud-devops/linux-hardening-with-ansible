@@ -1,0 +1,73 @@
+- name: Firewall hardening
+  hosts: hardening
+  become: true
+
+  handlers:
+    - name: reload firewalld
+      ansible.builtin.command: firewall-cmd --reload
+      changed_when: true
+
+  tasks:
+    - name: Ensure firewalld is installed
+      ansible.builtin.dnf:
+        name: firewalld
+        state: present
+
+    - name: Ensure firewalld is enabled and started
+      ansible.builtin.service:
+        name: firewalld
+        enabled: true
+        state: started
+
+    - name: Remove unnecessary mdns service from firewalld
+      ansible.posix.firewalld:
+        service: mdns
+        permanent: true
+        state: disabled
+        immediate: false
+      notify: reload firewalld
+
+    - name: Remove unnecessary dhcpv6-client service from firewalld
+      ansible.posix.firewalld:
+        service: dhcpv6-client
+        permanent: true
+        state: disabled
+        immediate: false
+      notify: reload firewalld
+
+    - name: Ensure SSH service is enabled in firewalld
+      ansible.posix.firewalld:
+        service: ssh
+        permanent: true
+        state: enabled
+        immediate: false
+      notify: reload firewalld
+
+    - name: Add SSH rate limit rich rule
+      ansible.posix.firewalld:
+        rich_rule: rule service name="ssh" limit value="10/m" accept
+        permanent: true
+        state: enabled
+        immediate: false
+      notify: reload firewalld
+
+    - name: Flush handlers to apply firewalld changes immediately
+      ansible.builtin.meta: flush_handlers
+
+    - name: Verify firewalld is running
+      ansible.builtin.command: firewall-cmd --state
+      register: firewalld_state
+      changed_when: false
+
+    - name: Show firewalld state
+      ansible.builtin.debug:
+        var: firewalld_state.stdout
+
+    - name: Show current firewalld configuration
+      ansible.builtin.command: firewall-cmd --list-all
+      register: firewalld_config
+      changed_when: false
+
+    - name: Display current firewalld configuration
+      ansible.builtin.debug:
+        var: firewalld_config.stdout_lines

@@ -1,0 +1,68 @@
+---
+- name: User account hardening
+  hosts: hardening
+  become: true
+
+  vars:
+    admin_user: adrian
+    admin_group: wheel
+    source_user: ec2-user
+    admin_home: "/home/{{ admin_user }}"
+    source_authorized_keys: "/home/{{ source_user }}/.ssh/authorized_keys"
+    admin_authorized_keys: "{{ admin_home }}/.ssh/authorized_keys"
+
+  tasks:
+    - name: Ensure wheel group exists
+      ansible.builtin.group:
+        name: "{{ admin_group }}"
+        state: present
+
+    - name: Ensure admin user exists
+      ansible.builtin.user:
+        name: "{{ admin_user }}"
+        create_home: true
+        shell: /bin/bash
+        groups: "{{ admin_group }}"
+        append: true
+        state: present
+
+    - name: Ensure .ssh directory exists for admin user
+      ansible.builtin.file:
+        path: "{{ admin_home }}/.ssh"
+        state: directory
+        owner: "{{ admin_user }}"
+        group: "{{ admin_user }}"
+        mode: '0700'
+
+    - name: Check if source authorized_keys exists
+      ansible.builtin.stat:
+        path: "{{ source_authorized_keys }}"
+      register: source_auth_keys
+
+    - name: Copy authorized_keys from source user to admin user
+      ansible.builtin.copy:
+        src: "{{ source_authorized_keys }}"
+        dest: "{{ admin_authorized_keys }}"
+        remote_src: true
+        owner: "{{ admin_user }}"
+        group: "{{ admin_user }}"
+        mode: '0600'
+      when: source_auth_keys.stat.exists
+
+    - name: Ensure wheel group has sudo privileges
+      ansible.builtin.lineinfile:
+        path: /etc/sudoers
+        regexp: '^%wheel\s+ALL=\(ALL\)\s+'
+        line: '%wheel ALL=(ALL) NOPASSWD: ALL'
+        state: present
+        validate: '/usr/sbin/visudo -cf %s'
+
+    - name: Verify admin user exists
+      ansible.builtin.command: "id {{ admin_user }}"
+      register: admin_user_check
+      changed_when: false
+
+    - name: Show admin user verification
+      ansible.builtin.debug:
+        var: admin_user_check.stdout
+    

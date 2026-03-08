@@ -1,0 +1,71 @@
+---
+- name: Fail2Ban intrusion prevention hardening
+  hosts: hardening
+  become: true
+
+  handlers:
+    - name: restart fail2ban
+      ansible.builtin.service:
+        name: fail2ban
+        state: restarted
+
+  tasks:
+    - name: Ensure fail2ban is installed
+      ansible.builtin.dnf:
+        name: fail2ban
+        state: present
+
+    - name: Ensure fail2ban is enabled and started
+      ansible.builtin.service:
+        name: fail2ban
+        enabled: true
+        state: started
+
+    - name: Deploy fail2ban jail.local configuration
+      ansible.builtin.copy:
+        dest: /etc/fail2ban/jail.local
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          [DEFAULT]
+          bantime = 1h
+          findtime = 10m
+          maxretry = 5
+          backend = systemd
+
+          [sshd]
+          enabled = true
+          port = ssh
+          logpath = /var/log/secure
+      notify: restart fail2ban
+
+    - name: Flush handlers to apply fail2ban config immediately
+      ansible.builtin.meta: flush_handlers
+
+    - name: Check fail2ban service status
+      ansible.builtin.command: systemctl is-active fail2ban
+      register: fail2ban_service_status
+      changed_when: false
+
+    - name: Show fail2ban service status
+      ansible.builtin.debug:
+        var: fail2ban_service_status.stdout
+
+    - name: Check fail2ban overall status
+      ansible.builtin.command: fail2ban-client status
+      register: fail2ban_status
+      changed_when: false
+
+    - name: Show fail2ban overall status
+      ansible.builtin.debug:
+        var: fail2ban_status.stdout_lines
+
+    - name: Check fail2ban sshd jail status
+      ansible.builtin.command: fail2ban-client status sshd
+      register: fail2ban_sshd_status
+      changed_when: false
+
+    - name: Show fail2ban sshd jail status
+      ansible.builtin.debug:
+        var: fail2ban_sshd_status.stdout_lines

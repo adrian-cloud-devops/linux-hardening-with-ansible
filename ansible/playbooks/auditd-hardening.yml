@@ -1,0 +1,56 @@
+---
+- name: System auditing with auditd
+  hosts: hardening
+  become: true
+
+  handlers:
+    - name: reload audit rules
+      ansible.builtin.command: augenrules --load
+      changed_when: true
+
+  tasks:
+    - name: Ensure audit package is installed
+      ansible.builtin.dnf:
+        name: audit
+        state: present
+
+    - name: Ensure auditd service is enabled and started
+      ansible.builtin.service:
+        name: auditd
+        enabled: true
+        state: started
+
+    - name: Deploy audit rules for security monitoring
+      ansible.builtin.copy:
+        dest: /etc/audit/rules.d/hardening.rules
+        owner: root
+        group: root
+        mode: '0640'
+        content: |
+          -w /etc/passwd -p wa -k passwd_changes
+          -w /etc/shadow -p wa -k shadow_changes
+          -w /etc/sudoers -p wa -k sudoers_changes
+          -w /var/log/secure -p wa -k auth_logs
+      notify:
+        - reload audit rules
+
+    - name: Flush handlers so audit rules apply immediately
+      ansible.builtin.meta: flush_handlers
+
+    - name: Verify auditd service status
+      ansible.builtin.command: systemctl is-active auditd
+      register: auditd_status
+      changed_when: false
+
+    - name: Show auditd service status
+      ansible.builtin.debug:
+        var: auditd_status.stdout
+
+    - name: List active audit rules
+      ansible.builtin.command: auditctl -l
+      register: audit_rules
+      changed_when: false
+
+    - name: Display active audit rules
+      ansible.builtin.debug:
+        var: audit_rules.stdout_lines

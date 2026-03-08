@@ -1,0 +1,28 @@
+---
+- name: Disable unnecessary services
+  hosts: hardening
+  become: true
+
+  vars:
+    services_to_disable:
+      - acpid
+      - gssproxy
+      - systemd-homed
+
+  tasks:
+
+    - name: Ensure unnecessary services are disabled
+      ansible.builtin.service:
+        name: "{{ item }}"
+        enabled: false
+        state: stopped
+      loop: "{{ services_to_disable }}"
+
+    - name: Verify running services
+      ansible.builtin.command: systemctl list-units --type=service --state=running
+      register: running_services
+      changed_when: false
+
+    - name: Show running services
+      ansible.builtin.debug:
+        var: running_services.stdout_lines

@@ -1,0 +1,18 @@
+---
+- import_playbook: playbooks/user-hardening.yml
+
+- import_playbook: playbooks/ssh-hardening.yml
+
+- import_playbook: playbooks/disable-default-user.yml
+
+- import_playbook: playbooks/firewalld-hardening.yml
+
+- import_playbook: playbooks/fail2ban-hardening.yml
+
+- import_playbook: playbooks/automatic-security-updates.yml
+
+- import_playbook: playbooks/auditd-hardening.yml
+
+- import_playbook: playbooks/service-hardening.yml
+
+- import_playbook: playbooks/file-permissions-hardening.yml

@@ -1,6 +1,7 @@
-[Back to Project README](../README.md)
+[Back to README](../README.md) | 
+[Next: Manual Hardening →](02-manual-hardening.md)
 
----
+
 
 
 # Threat Model
@@ -13,7 +14,7 @@ The goal of the threat model is to identify potential security risks for a Linux
 
 The server is assumed to be exposed to the internet and accessible via SSH.
 
----
+
 
 ## System Context
 
@@ -26,7 +27,7 @@ The hardened system consists of:
 
 Administrative access is performed through SSH using key-based authentication.
 
----
+
 
 ## Threat Assumptions
 
@@ -38,7 +39,7 @@ The following assumptions were made when designing the threat model:
 • Unnecessary services increase the attack surface  
 • Lack of logging can prevent detection of malicious activity
 
----
+
 
 ## Identified Threats
 
@@ -54,7 +55,7 @@ Mitigation:
 • Allow only key-based authentication  
 • Limit login attempts using Fail2ban
 
----
+
 
 ### 2. Privilege Escalation
 
@@ -66,7 +67,7 @@ Mitigation:
 • Restrict root login via SSH  
 • Control sudo privileges
 
----
+
 
 ### 3. Unnecessary Open Services
 
@@ -77,7 +78,7 @@ Mitigation:
 • Disable unused system services  
 • Minimize running processes
 
----
+
 
 ### 4. Unauthorized Network Access
 
@@ -88,7 +89,7 @@ Mitigation:
 • Configure host-based firewall (firewalld)  
 • Allow only required services (SSH)
 
----
+
 
 ### 5. Lack of Security Monitoring
 
@@ -99,7 +100,7 @@ Mitigation:
 • Enable auditd for security event logging  
 • Monitor authentication logs
 
----
+
 
 ### 6. Weak File Permissions
 
@@ -107,34 +108,28 @@ Improper permissions on sensitive files may allow unauthorized access.
 
 Mitigation:
 
-• Harden permissions for sensitive files such as:
+Harden permissions for sensitive files such as:
 
 - /etc/passwd  
 - /etc/shadow  
 - /etc/sudoers  
 - SSH configuration directories
 
+## Summary
+
+The threat modeling phase helped identify the most relevant security risks for an internet-facing Linux server.
+
+Based on these risks, a set of security controls was defined to reduce the attack surface and improve the security posture of the system.
+
+These controls were first implemented manually and later automated using Ansible to ensure repeatability, consistency, and easier infrastructure management.
+
+The implementation of these controls is described in the next phase of the project.
+
+
+
+[⬆ Back to top](#)
+
 ---
 
-## Security Controls Implemented
-
-To mitigate the identified threats, the following security mechanisms were implemented:
-
-• SSH configuration hardening  
-• Dedicated administrative user  
-• Firewall configuration using firewalld  
-• Fail2ban intrusion prevention  
-• Automatic security updates  
-• System auditing with auditd  
-• File permission hardening  
-• Removal of unnecessary services
-
----
-
-## Next Step
-
-After identifying the threats and mitigation strategies, the hardening controls were implemented manually on the Linux server.
-
-See the manual implementation in:
-
-[Manual Hardening Documentation](02-manual-hardening.md)
+[Back to README](../README.md) | 
+[Next: Manual Hardening →](02-manual-hardening.md)

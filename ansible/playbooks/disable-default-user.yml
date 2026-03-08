@@ -1,0 +1,14 @@
+- name: Disable default EC2 user
+  hosts: hardening
+  become: true
+
+  tasks:
+    - name: Lock ec2-user account
+      ansible.builtin.user:
+        name: ec2-user
+        password_lock: true
+
+    - name: Disable login shell for ec2-user
+      ansible.builtin.user:
+        name: ec2-user
+        shell: /sbin/nologin

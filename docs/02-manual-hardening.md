@@ -1,14 +1,17 @@
-[Back to README](../README.md#manual-hardening-phase) | [Next → Ansible Automation](03-ansible-automation.md)
-## 1. SSH Hardening
+[← Previous: Threat Model](01-threat-model.md) | 
+[Back to README](../README.md) | 
+[Next: Ansible Automation →](03-ansible-automation.md)
 
-### Risk
+# 1. SSH Hardening
+
+## Risk
 
 Secure Shell (SSH) is the primary method used for remote administration of the server.  
 Default SSH configurations may expose the system to brute-force attacks or unauthorized access attempts.
 
 If password authentication or root login is enabled, attackers may attempt to gain access through automated login attempts.
 
-### Manual Solution
+## Manual Solution
 
 To reduce the risk of unauthorized access, the SSH configuration was hardened by:
 
@@ -19,9 +22,10 @@ To reduce the risk of unauthorized access, the SSH configuration was hardened by
 
 This ensures that only users with a valid SSH key can access the system and reduces the risk of brute-force attacks.
 
----
 
-### Commands
+
+## Commands
+
 
 Edit the SSH configuration file:
 
@@ -59,11 +63,9 @@ sshd -t
 ```
 Test SSH login using key-based authentication to confirm that access is still possible after applying the configuration.
 
----
+# 2. User Account Hardening
 
-## 2. User Account Hardening
-
-### Risk
+## Risk
 
 Using default system users for administrative access may introduce security risks.  
 Default accounts may be known to attackers and could become targets for brute-force attacks or privilege escalation attempts.
@@ -72,7 +74,7 @@ Additionally, granting administrative access to multiple accounts without proper
 
 ---
 
-### Manual Solution
+## Manual Solution
 
 To improve access control and follow the principle of least privilege, a dedicated administrative user was created.
 
@@ -82,7 +84,7 @@ This approach allows administrative actions to be performed using a non-root acc
 
 ---
 
-### Commands
+## Commands
 
 Create a new administrative user:
 
@@ -138,19 +140,19 @@ root
 This confirms that the user has administrative privileges through sudo.
 
 
----
-## 3. Firewall Hardening
 
-### Risk
+# 3. Firewall Hardening
+
+## Risk
 
 Without a properly configured firewall, unnecessary network services may be exposed to the internet.
 This increases the attack surface and allows attackers to scan for open ports or attempt brute-force attacks against exposed services.
 
 A host-based firewall helps enforce a minimal network exposure policy by allowing only required services.
 
----
 
-### Manual Solution
+
+## Manual Solution
 
 The system firewall firewalld was configured to restrict network access and allow only SSH connections required for administration.
 
@@ -163,9 +165,9 @@ The configuration includes:
 - removing unused default services
 - limiting SSH connection attempts
 
----
 
-### Commands
+
+## Commands
 
 Check if firewalld is installed:
 ```bash
@@ -225,10 +227,10 @@ public
   rich rules:
         rule service name="ssh" accept limit value="10/m"
 ```
----
-## 4. Fail2Ban Intrusion Prevention
 
-### Risk
+# 4. Fail2Ban Intrusion Prevention
+
+## Risk
 
 Even after securing SSH configuration and limiting firewall access, attackers may still attempt automated brute-force attacks against the SSH service.
 
@@ -302,9 +304,9 @@ Check SSH jail status:
 sudo fail2ban-client status sshd
 ```
 
-## 5. Automatic Security Updates
+# 5. Automatic Security Updates
 
-### Risk
+## Risk
 
 Outdated software packages may contain known security vulnerabilities that can be exploited by attackers.
 
@@ -351,7 +353,7 @@ Verify that the timer is active:
 systemctl status dnf-automatic.timer
 ```
 
-## 6. System Auditing with auditd
+# 6. System Auditing with auditd
 
 ## Risk
 
@@ -428,8 +430,9 @@ sudo ausearch -k passwd_changes
 ```
 This command displays audit events associated with modifications to /etc/passwd.
 
-## 7. File Permission Hardening
-### Risk
+# 7. File Permission Hardening
+
+## Risk
 
 Incorrect file permissions on sensitive system files may allow unauthorized users to read or modify critical configuration data.
 
@@ -437,7 +440,7 @@ Files related to user authentication, privilege management, and SSH access must 
 
 Improper permissions may allow attackers to access authentication data or modify system configuration.
 
-### Manual Solution
+## Manual Solution
 
 File permissions were verified and adjusted for critical directories and system files.
 
@@ -489,7 +492,7 @@ sudo chmod 600 /etc/shadow
 sudo chmod 440 /etc/sudoers
 ```
 
-### Permission Model Explanation
+## Permission Model Explanation
 
 Linux file permissions were configured according to common security best practices.
 
@@ -505,9 +508,9 @@ Different files require different levels of access depending on their purpose an
 | /etc/sudoers | 440 | Restricts modification of sudo privileges to prevent privilege escalation |
 
 
-## 8. Disable Unnecessary Services
+# 8. Disable Unnecessary Services
 
-### Risk
+## Risk
 
 Running unnecessary services increases the system attack surface.
 
@@ -515,7 +518,7 @@ Each active service may expose additional sockets, system interfaces, or backgro
 
 Disabling services that are not required for the server's intended purpose reduces the number of possible entry points for attackers.
 
-### Manual Solution
+## Manual Solution
 
 The list of running services was inspected using systemctl.
 
@@ -523,7 +526,7 @@ Services that were not required for the operation of the server were identified 
 
 Examples include services related to hardware event handling and authentication mechanisms that are not used in the current environment.
 
-### Commands
+## Commands
 
 List currently running services:
 ```bash
@@ -551,3 +554,22 @@ Verify running services again:
 ```bash
 systemctl list-units --type=service --state=running
 ```
+
+## Summary
+
+The manual hardening phase established a secure baseline for the Linux server.
+
+Each security control was applied directly on the EC2 instance and validated to ensure the expected behavior before introducing automation.
+
+This approach helped confirm the effectiveness of the configuration changes and provided a clear understanding of how each control affects the system.
+
+After validating the manual configuration, the same security controls were translated into Ansible playbooks to make the hardening process repeatable and easier to manage.
+
+The automation phase of the project is described in the next document.
+
+[⬆ Back to top](#)
+
+---
+[← Previous: Threat Model](01-threat-model.md) | 
+[Back to README](../README.md) | 
+[Next: Ansible Automation →](03-ansible-automation.md)

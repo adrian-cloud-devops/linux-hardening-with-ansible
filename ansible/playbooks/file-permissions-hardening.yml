@@ -1,0 +1,110 @@
+---
+- name: File permission hardening
+  hosts: hardening
+  become: true
+
+  vars:
+    admin_user: adrian
+    admin_home: "/home/{{ admin_user }}"
+    ssh_dir: "{{ admin_home }}/.ssh"
+    authorized_keys_file: "{{ ssh_dir }}/authorized_keys"
+
+  tasks:
+    - name: Ensure admin home directory has correct permissions
+      ansible.builtin.file:
+        path: "{{ admin_home }}"
+        state: directory
+        owner: "{{ admin_user }}"
+        group: "{{ admin_user }}"
+        mode: '0755'
+
+    - name: Ensure .ssh directory has correct permissions
+      ansible.builtin.file:
+        path: "{{ ssh_dir }}"
+        state: directory
+        owner: "{{ admin_user }}"
+        group: "{{ admin_user }}"
+        mode: '0700'
+
+    - name: Ensure authorized_keys has correct ownership and permissions
+      ansible.builtin.file:
+        path: "{{ authorized_keys_file }}"
+        state: file
+        owner: "{{ admin_user }}"
+        group: "{{ admin_user }}"
+        mode: '0600'
+
+    - name: Ensure /etc/passwd has correct permissions
+      ansible.builtin.file:
+        path: /etc/passwd
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Ensure /etc/shadow has correct permissions
+      ansible.builtin.file:
+        path: /etc/shadow
+        owner: root
+        group: root
+        mode: '0600'
+
+    - name: Ensure /etc/sudoers has correct permissions
+      ansible.builtin.file:
+        path: /etc/sudoers
+        owner: root
+        group: root
+        mode: '0440'
+
+    - name: Verify admin home directory permissions
+      ansible.builtin.command: ls -ld "{{ admin_home }}"
+      register: admin_home_perms
+      changed_when: false
+
+    - name: Show admin home directory permissions
+      ansible.builtin.debug:
+        var: admin_home_perms.stdout
+
+    - name: Verify .ssh directory permissions
+      ansible.builtin.command: ls -ld "{{ ssh_dir }}"
+      register: ssh_dir_perms
+      changed_when: false
+
+    - name: Show .ssh directory permissions
+      ansible.builtin.debug:
+        var: ssh_dir_perms.stdout
+
+    - name: Verify authorized_keys permissions
+      ansible.builtin.command: ls -l "{{ authorized_keys_file }}"
+      register: authorized_keys_perms
+      changed_when: false
+
+    - name: Show authorized_keys permissions
+      ansible.builtin.debug:
+        var: authorized_keys_perms.stdout
+
+    - name: Verify /etc/passwd permissions
+      ansible.builtin.command: ls -l /etc/passwd
+      register: passwd_perms
+      changed_when: false
+
+    - name: Show /etc/passwd permissions
+      ansible.builtin.debug:
+        var: passwd_perms.stdout
+
+    - name: Verify /etc/shadow permissions
+      ansible.builtin.command: ls -l /etc/shadow
+      register: shadow_perms
+      changed_when: false
+
+    - name: Show /etc/shadow permissions
+      ansible.builtin.debug:
+        var: shadow_perms.stdout
+
+    - name: Verify /etc/sudoers permissions
+      ansible.builtin.command: ls -l /etc/sudoers
+      register: sudoers_perms
+      changed_when: false
+
+    - name: Show /etc/sudoers permissions
+      ansible.builtin.debug:
+        var: sudoers_perms.stdout
