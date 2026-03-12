@@ -1,17 +1,18 @@
-[← Previous: Threat Model](01-threat-model.md) | 
-[Back to README](../README.md) | 
+[← Previous: Threat Model](01-threat-model.md)    
+[Back to README](../README.md)    
 [Next: Ansible Automation →](03-ansible-automation.md)
+# Manual Hardening Phase
 
-# 1. SSH Hardening
+## 1. SSH Hardening
 
-## Risk
+### Risk
 
 Secure Shell (SSH) is the primary method used for remote administration of the server.  
 Default SSH configurations may expose the system to brute-force attacks or unauthorized access attempts.
 
 If password authentication or root login is enabled, attackers may attempt to gain access through automated login attempts.
 
-## Manual Solution
+### Manual Solution
 
 To reduce the risk of unauthorized access, the SSH configuration was hardened by:
 
@@ -24,7 +25,7 @@ This ensures that only users with a valid SSH key can access the system and redu
 
 
 
-## Commands
+### Commands
 
 
 Edit the SSH configuration file:
@@ -63,18 +64,18 @@ sshd -t
 ```
 Test SSH login using key-based authentication to confirm that access is still possible after applying the configuration.
 
-# 2. User Account Hardening
+## 2. User Account Hardening
 
-## Risk
+### Risk
 
 Using default system users for administrative access may introduce security risks.  
 Default accounts may be known to attackers and could become targets for brute-force attacks or privilege escalation attempts.
 
 Additionally, granting administrative access to multiple accounts without proper separation may increase the attack surface.
 
----
 
-## Manual Solution
+
+### Manual Solution
 
 To improve access control and follow the principle of least privilege, a dedicated administrative user was created.
 
@@ -82,9 +83,9 @@ The new user was granted sudo privileges and configured to use SSH key authentic
 
 This approach allows administrative actions to be performed using a non-root account while still enabling privileged operations when required.
 
----
 
-## Commands
+
+### Commands
 
 Create a new administrative user:
 
@@ -141,9 +142,9 @@ This confirms that the user has administrative privileges through sudo.
 
 
 
-# 3. Firewall Hardening
+## 3. Firewall Hardening
 
-## Risk
+### Risk
 
 Without a properly configured firewall, unnecessary network services may be exposed to the internet.
 This increases the attack surface and allows attackers to scan for open ports or attempt brute-force attacks against exposed services.
@@ -152,7 +153,7 @@ A host-based firewall helps enforce a minimal network exposure policy by allowin
 
 
 
-## Manual Solution
+### Manual Solution
 
 The system firewall firewalld was configured to restrict network access and allow only SSH connections required for administration.
 
@@ -167,7 +168,7 @@ The configuration includes:
 
 
 
-## Commands
+### Commands
 
 Check if firewalld is installed:
 ```bash
@@ -228,9 +229,9 @@ public
         rule service name="ssh" accept limit value="10/m"
 ```
 
-# 4. Fail2Ban Intrusion Prevention
+## 4. Fail2Ban Intrusion Prevention
 
-## Risk
+### Risk
 
 Even after securing SSH configuration and limiting firewall access, attackers may still attempt automated brute-force attacks against the SSH service.
 
@@ -245,7 +246,7 @@ Without additional protection, these repeated attempts may lead to:
 Fail2Ban mitigates this risk by automatically banning IP addresses that generate multiple failed login attempts.
 
 
-## Manual Solution
+### Manual Solution
 
 Fail2Ban was installed and configured to monitor SSH authentication logs.
 
@@ -253,7 +254,7 @@ When an IP address generates multiple failed login attempts within a defined tim
 
 This provides automated protection against brute-force attacks targeting the SSH service.
 
-## Commands
+### Commands
 
 Install Fail2Ban:
 ```bash
@@ -304,9 +305,9 @@ Check SSH jail status:
 sudo fail2ban-client status sshd
 ```
 
-# 5. Automatic Security Updates
+## 5. Automatic Security Updates
 
-## Risk
+### Risk
 
 Outdated software packages may contain known security vulnerabilities that can be exploited by attackers.
 
@@ -316,7 +317,7 @@ Manual patch management is often unreliable and may lead to delayed updates or m
 
 Automating security updates helps ensure that critical patches are applied in a timely manner.
 
-## Manual Solution
+### Manual Solution
 
 To ensure that security updates are installed automatically, the dnf-automatic package was installed and configured.
 
@@ -324,7 +325,7 @@ This service periodically checks for available updates, downloads them, and appl
 
 A systemd timer was enabled to run the update process on a scheduled basis.
 
-## Commands
+### Commands
 
 Install the automatic update package:
 ```bash
@@ -353,9 +354,9 @@ Verify that the timer is active:
 systemctl status dnf-automatic.timer
 ```
 
-# 6. System Auditing with auditd
+## 6. System Auditing with auditd
 
-## Risk
+### Risk
 
 Critical system files such as user accounts, password databases, and privilege configurations must be monitored for unauthorized changes.
 
@@ -365,7 +366,7 @@ Without proper auditing, such changes may go unnoticed and make incident investi
 
 The Linux auditd subsystem provides detailed logging of security-relevant events and allows administrators to track modifications to sensitive system files.
 
-## Manual Solution
+### Manual Solution
 
 The auditd service was installed and configured to monitor critical system files and authentication logs.
 
@@ -378,7 +379,7 @@ Custom audit rules were created to detect changes to important security-related 
 
 These rules allow the system to record events whenever these files are modified.
 
-## Commands
+### Commands
 
 Install auditd:
 ```bash
@@ -430,9 +431,9 @@ sudo ausearch -k passwd_changes
 ```
 This command displays audit events associated with modifications to /etc/passwd.
 
-# 7. File Permission Hardening
+## 7. File Permission Hardening
 
-## Risk
+### Risk
 
 Incorrect file permissions on sensitive system files may allow unauthorized users to read or modify critical configuration data.
 
@@ -440,7 +441,7 @@ Files related to user authentication, privilege management, and SSH access must 
 
 Improper permissions may allow attackers to access authentication data or modify system configuration.
 
-## Manual Solution
+### Manual Solution
 
 File permissions were verified and adjusted for critical directories and system files.
 
@@ -452,7 +453,7 @@ Particular attention was given to:
 
 Ensuring correct ownership and restrictive permissions helps prevent unauthorized access to sensitive system resources.
 
-## Commands
+### Commands
 
 Verify permissions of the user home directory and SSH configuration:
 ```bash
@@ -492,7 +493,7 @@ sudo chmod 600 /etc/shadow
 sudo chmod 440 /etc/sudoers
 ```
 
-## Permission Model Explanation
+### Permission Model Explanation
 
 Linux file permissions were configured according to common security best practices.
 
@@ -508,9 +509,9 @@ Different files require different levels of access depending on their purpose an
 | /etc/sudoers | 440 | Restricts modification of sudo privileges to prevent privilege escalation |
 
 
-# 8. Disable Unnecessary Services
+## 8. Disable Unnecessary Services
 
-## Risk
+### Risk
 
 Running unnecessary services increases the system attack surface.
 
@@ -518,7 +519,7 @@ Each active service may expose additional sockets, system interfaces, or backgro
 
 Disabling services that are not required for the server's intended purpose reduces the number of possible entry points for attackers.
 
-## Manual Solution
+### Manual Solution
 
 The list of running services was inspected using systemctl.
 
@@ -526,7 +527,7 @@ Services that were not required for the operation of the server were identified 
 
 Examples include services related to hardware event handling and authentication mechanisms that are not used in the current environment.
 
-## Commands
+### Commands
 
 List currently running services:
 ```bash
@@ -567,7 +568,7 @@ After validating the manual configuration, the same security controls were trans
 
 The automation phase of the project is described in the next document.
 
-[⬆ Back to top](#)
+[⬆ Back to top](#manual-hardening-phase)
 
 ---
 [← Previous: Threat Model](01-threat-model.md) | 

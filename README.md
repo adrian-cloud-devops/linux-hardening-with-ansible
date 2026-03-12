@@ -1,5 +1,12 @@
-## Table of Contents
+# Linux Server Hardening with Ansible
 
+This project demonstrates how to design a secure baseline configuration for a Linux server running on AWS EC2 and how to automate the hardening process using Ansible.
+
+The repository documents the full workflow starting from threat modeling and manual security configuration, and progressing toward a fully automated hardening solution implemented through Ansible playbooks.
+
+The project is structured as a step-by-step security engineering exercise that mirrors a typical infrastructure hardening workflow used in real-world environments.
+
+## Table of Contents
 - [Project Overview](#project-overview)
 - [Architecture / Workflow](#architecture--workflow)
 - [Project Structure](#project-structure)
@@ -7,18 +14,13 @@
 - [Security Controls Implemented](#security-controls-implemented)
 - [Manual Hardening Phase](#manual-hardening-phase)
 - [Ansible Automation Phase](#ansible-automation-phase)
-- [Validation](#validation--verification)
+- [Validation](#validation)
 - [How to Run](#how-to-run)
+- [Future Improvements](#future-improvements)
 - [Key Takeaways](#key-takeaways)
 
 ## Project Overview
-# Linux Server Hardening with Ansible
-
-This project demonstrates a security hardening workflow for a Linux server running on AWS EC2, including manual security configuration and full automation.
-
-The goal of the project is to design and implement a secure Linux host baseline and automate the configuration using Ansible.
-
-The project consists of two main phases:
+The project consists of four main phases:
 
 1. Threat modeling and identification of security risks
 2. Manual server hardening and validation
@@ -71,17 +73,17 @@ Before implementing security controls, a simple threat model was created to iden
 
 The goal of the threat modeling phase was to determine:
 
-• what potential attackers could target  
-• which system components are exposed  
-• what security controls are required to reduce the attack surface  
+- What potential attackers could target  
+- Which system components are exposed  
+- What security controls are required to reduce the attack surface  
 
 The threat model focuses on common risks such as:
 
-• SSH brute-force attacks  
-• privilege escalation through misconfigured users  
-• unnecessary exposed services  
-• weak file permissions  
-• lack of auditing and security monitoring  
+- SSH brute-force attacks  
+- Privilege escalation through misconfigured users  
+- Unnecessary exposed services  
+- Weak file permissions  
+- Lack of auditing and security monitoring  
 
 Based on these risks, a set of security controls was designed and later implemented during the hardening phase.
 
@@ -123,10 +125,10 @@ After validating the hardening steps manually, the same controls were translated
 
 The automation phase was designed to make the hardening process:
 
-- repeatable
-- idempotent
-- easier to audit
-- easier to reapply on a fresh EC2 instance
+- Repeatable
+- Idempotent
+- Easier to audit
+- Easier to reapply on a fresh EC2 instance
 
 The playbooks were orchestrated through a central `site.yml` file, which executes the hardening workflow in the intended order.
 
@@ -173,6 +175,14 @@ ansible-playbook -i inventory.ini site.yml
 
 This command applies all hardening playbooks sequentially to the target host.
 
+## Future Improvements
+
+Possible future extensions of this project could include:
+
+- Integrating the hardening playbooks into a CI/CD pipeline
+- Extending the playbooks to support multiple Linux distributions
+- Adding automated validation tests for the hardening configuration
+
 ## Key Takeaways
 
 This project helped demonstrate several important DevOps and security engineering concepts:
@@ -185,4 +195,4 @@ This project helped demonstrate several important DevOps and security engineerin
 
 The project also highlights the importance of designing a secure baseline before automating infrastructure.
 
-[⬆ Back to top](#)
+[⬆ Back to top](#linux-server-hardening-with-ansible)

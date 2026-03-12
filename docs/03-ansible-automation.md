@@ -1,5 +1,5 @@
-[← Previous: Manual Hardening](02-manual-hardening.md) | 
-[Back to README](../README.md) | 
+[← Previous: Manual Hardening](02-manual-hardening.md)    
+[Back to README](../README.md)    
 [Next: Validation →](04-validation.md)
 # Ansible Automation Phase
 
@@ -190,9 +190,9 @@ The automation phase converts manual security hardening into reproducible infras
 Using Ansible ensures that secure server configurations can be deployed
 
 
-[⬆ Back to top](#)
+[⬆ Back to top](#ansible-automation-phase)
 
 ---
-[← Previous: Manual Hardening](02-manual-hardening.md) | 
-[Back to README](../README.md) | 
+[← Previous: Manual Hardening](02-manual-hardening.md)    
+[Back to README](../README.md)    
 [Next: Validation →](04-validation.md)

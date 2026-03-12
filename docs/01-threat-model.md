@@ -1,8 +1,6 @@
-[Back to README](../README.md) | 
+[Back to README](../README.md)  
 [Next: Manual Hardening →](02-manual-hardening.md)
-
-
-
+ 
 
 # Threat Model
 
@@ -127,9 +125,9 @@ The implementation of these controls is described in the next phase of the proje
 
 
 
-[⬆ Back to top](#)
+[⬆ Back to top](#threat-model)
 
 ---
 
-[Back to README](../README.md) | 
+[Back to README](../README.md)    
 [Next: Manual Hardening →](02-manual-hardening.md)

@@ -1,4 +1,4 @@
-[← Previous: Ansible Automation](03-ansible-automation.md) | 
+[← Previous: Ansible Automation](03-ansible-automation.md)    
 [Back to README](../README.md)
 # Security Validation
 
@@ -165,8 +165,8 @@ The validation process confirms that all hardening controls were successfully ap
 All services, configurations, and file permissions match the expected secure configuration defined during the manual hardening phase and later enforced through Ansible automation.
 
 
-[⬆ Back to top](#)
+[⬆ Back to top](#security-validation)
 
 ---
-[← Previous: Ansible Automation](03-ansible-automation.md) | 
+[← Previous: Ansible Automation](03-ansible-automation.md)   
 [Back to README](../README.md)
